@@ -106,12 +106,22 @@ create policy members_r on public.members for select using (user_id = auth.uid()
 drop policy if exists rules_r on public.rules;
 create policy rules_r on public.rules for select using (true);
 
--- Chaque nouveau compte : le tout premier devient propriétaire, les autres sont en attente d'approbation
+-- Courriels approuvés d'avance (ex. le personnel). À remplir dans Supabase, jamais dans ce dépôt public :
+--   insert into public.auto_levels(email, level) values ('courriel@exemple.ca', 'admin');
+create table if not exists public.auto_levels (
+  email text primary key,
+  level text not null check (level in ('interact','admin','owner'))
+);
+alter table public.auto_levels enable row level security;
+
+-- Chaque nouveau compte : le tout premier devient propriétaire, un courriel approuvé d'avance reçoit son niveau,
+-- les autres sont en attente d'approbation
 create or replace function public.on_new_user() returns trigger
 language plpgsql security definer set search_path=public as $$
 begin
   insert into members(user_id, email, level)
-  values (new.id, coalesce(new.email,''), case when exists(select 1 from members) then 'pending' else 'owner' end)
+  values (new.id, coalesce(new.email,''), case when not exists(select 1 from members) then 'owner'
+    else coalesce((select level from auto_levels where lower(email) = lower(new.email)), 'pending') end)
   on conflict (user_id) do nothing;
   return new;
 end $$;

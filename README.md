@@ -33,7 +33,8 @@ Les règles sont appliquées par la base de données elle-même (voir `schema.sq
    Pour une équipe, branche un service d'envoi gratuit (par exemple Resend) dans **Authentication > SMTP Settings**.
 6. **Vercel** : importe ce dépôt GitHub. Chaque modification poussée sur GitHub met le site à jour toute seule.
 7. Ouvre le site et entre avec **ton** courriel en premier : tu deviens propriétaire.
-   Ensuite, ton père entre avec le sien, et tu le mets **Personnel** dans **Comptes**.
+   Le personnel approuvé d'avance (table `auto_levels`, remplie dans Supabase) devient **Personnel** dès sa première connexion.
+   Les autres comptes s'approuvent avec le bouton **Comptes**.
 
 ## Faire une modification
 
